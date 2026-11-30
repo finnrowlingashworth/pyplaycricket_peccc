@@ -5,19 +5,19 @@ from playcric.playcricket import pc
 import pandas as pd
 from datetime import datetime
 import os
-from tests.test_playcricket import TESTDATA_DIR
+from tests.test_playcricket import TESTDATA_DIR, _load_fixture
 
 class TestGraphics(unittest.TestCase):
     def setUp(self):
         self.api_key = 'your_api_key'
         self.site_id = 'your_site_id'
-        self.acc_instance = gr(self.api_key, self.site_id, config_file=os.path.join(TESTDATA_DIR, 'test_config.yaml'))
+        self.gr_instance = gr(self.api_key, self.site_id, config_file=os.path.join(TESTDATA_DIR, 'test_config.yaml'))
 
     def test_get_innings_scores(self):
         match_ids = [1, 2, 3]
         expected_team_names = "Team A\nTeam B\nTeam A\nTeam B\nTeam A\nTeam B"
         expected_innings_scores = "100-2\n150-3\n100-2\n150-3\n100-2\n150-3"
-        with patch.object(self.acc_instance, '_make_api_request') as mock_make_api_request:
+        with patch.object(self.gr_instance, '_make_api_request') as mock_make_api_request:
             mock_make_api_request.return_value = {
                 'match_details': [
                     {
@@ -39,7 +39,7 @@ class TestGraphics(unittest.TestCase):
                     }
                 ]
             }
-            team_names, innings_scores = self.acc_instance.get_innings_scores(
+            team_names, innings_scores = self.gr_instance.get_innings_scores(
                 match_ids)
             self.assertEqual(team_names, expected_team_names)
             self.assertEqual(innings_scores, expected_innings_scores)
@@ -55,7 +55,7 @@ class TestGraphics(unittest.TestCase):
             3 : { "innings_1" : ("Team A", "100-2"), "innings_2" : ("Team B", "150-3") }
         }
         
-        with patch.object(self.acc_instance, '_make_api_request') as mock_make_api_request:
+        with patch.object(self.gr_instance, '_make_api_request') as mock_make_api_request:
             mock_make_api_request.return_value = {
                 'match_details': [
                     {
@@ -77,7 +77,7 @@ class TestGraphics(unittest.TestCase):
                     }
                 ]
             }
-            scores = self.acc_instance.get_innings_scores_dict(
+            scores = self.gr_instance.get_innings_scores_dict(
                 match_ids)
             self.assertEqual(scores, expected_scores)
 
@@ -85,14 +85,14 @@ class TestGraphics(unittest.TestCase):
     def test_make_sure_number_of_players_is_consistent(self):
         api_key = 'your_api_key'
         site_id = 'your_site_id'
-        acc_instance = gr(api_key, site_id, config_file=os.path.join(TESTDATA_DIR, 'test_config.yaml'))
+        gr_instance = gr(api_key, site_id, config_file=os.path.join(TESTDATA_DIR, 'test_config.yaml'))
 
         names_list = ['John', 'Alice']
         stats_list = ['100', '50']
         expected_names_list = ['John', 'Alice', ' ']
         expected_stats_list = ['100', '50', ' ']
 
-        actual_names_list, actual_stats_list = acc_instance._make_sure_number_of_players_is_consistent(
+        actual_names_list, actual_stats_list = gr_instance._make_sure_number_of_players_is_consistent(
             names_list, stats_list, players_to_include=3)
 
         self.assertEqual(actual_names_list, expected_names_list)
@@ -101,7 +101,7 @@ class TestGraphics(unittest.TestCase):
     def test_add_to_stats_dict(self):
         api_key = 'your_api_key'
         site_id = 'your_site_id'
-        acc_instance = gr(api_key, site_id, config_file=os.path.join(TESTDATA_DIR, 'test_config.yaml'))
+        gr_instance = gr(api_key, site_id, config_file=os.path.join(TESTDATA_DIR, 'test_config.yaml'))
 
         match_id = 1000
         stats_summary = { match_id : {
@@ -119,7 +119,7 @@ class TestGraphics(unittest.TestCase):
             "second_innings": { "batters" : [], "bowlers" : [] }
         } }
 
-        stats_summary = acc_instance._add_to_stats_dict(stats_summary, match_id, names_list, stats_list, innings_key, type_of_stat)
+        stats_summary = gr_instance._add_to_stats_dict(stats_summary, match_id, names_list, stats_list, innings_key, type_of_stat)
 
         self.assertEqual(stats_summary, expected_stats_summary)
 
@@ -128,7 +128,7 @@ class TestGraphics(unittest.TestCase):
         innings_key = "first_innings"
         type_of_stat = "bowlers"
 
-        stats_summary = acc_instance._add_to_stats_dict(stats_summary, match_id, names_list, stats_list, innings_key, type_of_stat)
+        stats_summary = gr_instance._add_to_stats_dict(stats_summary, match_id, names_list, stats_list, innings_key, type_of_stat)
 
         expected_stats_summary = { match_id : {
             "first_innings" : { "batters" : [{'name' : 'John', 'stats' : '100(98)'} , {'name' : 'Alice', 'stats' : '50(48)'}], 
@@ -143,7 +143,7 @@ class TestGraphics(unittest.TestCase):
         innings_key = "second_innings"
         type_of_stat = "batters"
 
-        stats_summary = acc_instance._add_to_stats_dict(stats_summary, match_id, names_list, stats_list, innings_key, type_of_stat)
+        stats_summary = gr_instance._add_to_stats_dict(stats_summary, match_id, names_list, stats_list, innings_key, type_of_stat)
 
         expected_stats_summary = { match_id : {
             "first_innings" : { "batters" : [{'name' : 'John', 'stats' : '100(98)'} , {'name' : 'Alice', 'stats' : '50(48)'}], 
@@ -159,7 +159,7 @@ class TestGraphics(unittest.TestCase):
         innings_key = "second_innings"
         type_of_stat = "bowlers"
 
-        stats_summary = acc_instance._add_to_stats_dict(stats_summary, match_id, names_list, stats_list, innings_key, type_of_stat)
+        stats_summary = gr_instance._add_to_stats_dict(stats_summary, match_id, names_list, stats_list, innings_key, type_of_stat)
 
         expected_stats_summary = { match_id : {
             "first_innings" : { "batters" : [{'name' : 'John', 'stats' : '100(98)'} , {'name' : 'Alice', 'stats' : '50(48)'}], 
@@ -174,7 +174,7 @@ class TestGraphics(unittest.TestCase):
         match_ids = [1]
         team_ids = [1, 10, 3]
         expected_result = "Team A Lost by 3 wickets\n"
-        with patch.object(self.acc_instance, '_make_api_request') as mock_make_api_request:
+        with patch.object(self.gr_instance, '_make_api_request') as mock_make_api_request:
             mock_make_api_request.return_value = {
                 'match_details': [
                     {
@@ -202,7 +202,7 @@ class TestGraphics(unittest.TestCase):
                     }
                 ]
             }
-            result_description_and_margin = self.acc_instance.get_result_description_and_margin(
+            result_description_and_margin = self.gr_instance.get_result_description_and_margin(
                 match_ids, team_ids)
             self.assertEqual(result_description_and_margin, expected_result)
 
@@ -212,7 +212,7 @@ class TestGraphics(unittest.TestCase):
         expected_result = {
             1 : ("Team A", "Lost by 3 wickets")
         }
-        with patch.object(self.acc_instance, '_make_api_request') as mock_make_api_request:
+        with patch.object(self.gr_instance, '_make_api_request') as mock_make_api_request:
             mock_make_api_request.return_value = {
                 'match_details': [
                     {
@@ -240,7 +240,7 @@ class TestGraphics(unittest.TestCase):
                     }
                 ]
             }
-            result_description = self.acc_instance.get_result_description_dict(
+            result_description = self.gr_instance.get_result_description_dict(
                 match_ids, team_ids)
             self.assertEqual(result_description, expected_result)
 
@@ -249,7 +249,7 @@ class TestGraphics(unittest.TestCase):
         stats_list = ['100', '50']
         expected_stats_summary = 'John\nAlice\n100\n50\n'
 
-        actual_stats_summary = self.acc_instance._add_to_stats_string(
+        actual_stats_summary = self.gr_instance._add_to_stats_string(
             '', names_list, stats_list, alternate=True)
 
         self.assertEqual(actual_stats_summary, expected_stats_summary)
@@ -259,7 +259,7 @@ class TestGraphics(unittest.TestCase):
         stats_list = ['100', '50']
         expected_stats_summary = 'John\n100\nAlice\n50\n'
 
-        actual_stats_summary = self.acc_instance._add_to_stats_string(
+        actual_stats_summary = self.gr_instance._add_to_stats_string(
             '', names_list, stats_list, alternate=False)
 
         self.assertEqual(actual_stats_summary, expected_stats_summary)
@@ -281,7 +281,7 @@ class TestGraphics(unittest.TestCase):
             'away_club_name': ['Team D', 'Team E', 'Team F'], 'club_team_name': [None, None, None]
         })
 
-        ordered_matches = self.acc_instance.order_matches_for_the_graphics(
+        ordered_matches = self.gr_instance.order_matches_for_the_graphics(
             matches)
 
         ordered_matches.reset_index(inplace=True, drop=True)
@@ -311,13 +311,13 @@ class TestGraphics(unittest.TestCase):
 
         expected_matches['match_date'] = pd.to_datetime(expected_matches['match_date'])
 
-        weekend_matches = self.acc_instance.get_weekend_matches(
+        weekend_matches = self.gr_instance.get_weekend_matches(
             matches, saturday)
 
         self.assertEqual(weekend_matches.to_dict(), expected_matches.to_dict())
 
     def test_get_season_opposition_list(self):
-        self.acc_instance.team_names = ['Team A', 'Team E', 'Team F']
+        self.gr_instance.team_names = ['Team A', 'Team E', 'Team F']
         matches = pd.DataFrame({
             'match_date': ['2022-01-01', '2022-01-02', '2022-01-03'],
             'home_team_id': [1, 2, 3],
@@ -328,12 +328,12 @@ class TestGraphics(unittest.TestCase):
 
         expected_opposition_list = "Team D\nTeam B\nTeam C"
 
-        opposition_list = self.acc_instance.get_season_opposition_list(matches)
+        opposition_list = self.gr_instance.get_season_opposition_list(matches)
 
         self.assertEqual(opposition_list, expected_opposition_list)
 
     def test_get_cutout_off_league_table(self):
-        self.acc_instance.team_names = ['Team B']
+        self.gr_instance.team_names = ['Team B']
         league_table = pd.DataFrame({
             'POSITION': ['1', '2', '3', '4', '5'],
             'TEAM': ['Team A', 'Team B', 'Team C', 'Team D', 'Team E'],
@@ -345,7 +345,7 @@ class TestGraphics(unittest.TestCase):
 
         expected_cutout = "1\nTeam A\n5\n0\n0\n15\n2\nTeam B\n4\n1\n1\n13\n3\nTeam C\n3\n2\n2\n9"
 
-        cutout = self.acc_instance.get_cutout_off_league_table(
+        cutout = self.gr_instance.get_cutout_off_league_table(
             league_table, n_teams=3)
 
         self.assertEqual(cutout, expected_cutout)
@@ -433,7 +433,7 @@ class TestGraphics(unittest.TestCase):
             'dismissals': [2, 1],
             'n_games': [2, 1]
         })
-        batting, bowling, fielding = self.acc_instance.get_team_season_totals(
+        batting, bowling, fielding = self.gr_instance.get_team_season_totals(
             match_ids=match_ids, team_ids=team_ids, group_by_team=group_by_team, for_graphics=for_graphics, n_players=n_players)
 
         # batting['runs'] = batting['runs'].astype('float')
@@ -452,7 +452,7 @@ class TestGraphics(unittest.TestCase):
 
         expected_string = "1\na\nTrue\n2\nb\nFalse\n3\nc\nTrue\n"
 
-        actual_string = self.acc_instance._extract_string_for_graphic(df)
+        actual_string = self.gr_instance._extract_string_for_graphic(df)
 
         self.assertEqual(actual_string, expected_string)
 
@@ -516,7 +516,7 @@ class TestGraphics(unittest.TestCase):
             'match_id': [1, 2]
         })
 
-        batting, bowling = self.acc_instance.get_best_individual_performances(
+        batting, bowling = self.gr_instance.get_best_individual_performances(
             match_ids, team_ids, n_players, for_graphics)
 
         pd.testing.assert_frame_equal(batting, expected_batting)
@@ -531,7 +531,7 @@ class TestGraphics(unittest.TestCase):
 
         batting_df = pd.DataFrame(batting_data)
 
-        result_df = self.acc_instance._get_individual_performance_title(
+        result_df = self.gr_instance._get_individual_performance_title(
             batting_df)
 
         self.assertEqual(result_df['title'].tolist(), expected_title)
@@ -567,7 +567,7 @@ class TestGraphics(unittest.TestCase):
             'team_id': [1, 1, 1]
         })
 
-        batting, bowling, _ = self.acc_instance.get_individual_stats_from_all_games(
+        batting, bowling, _ = self.gr_instance.get_individual_stats_from_all_games(
             match_ids, team_ids, stat_string)
 
         pd.testing.assert_frame_equal(batting, expected_batting)
@@ -607,7 +607,18 @@ class TestGraphics(unittest.TestCase):
             'match_id': [1, 1, 2, 2, 3, 3]
         })
 
-        players = self.acc_instance.get_all_players_involved(
+        players = self.gr_instance.get_all_players_involved(
             match_ids, team_ids)
 
         pd.testing.assert_frame_equal(players, expected_players)
+
+    @patch.object(gr, '_make_api_request')
+    def test_get_venue(self, mock_make_api_request):
+        match_id = 6178722
+        mock_make_api_request.return_value = _load_fixture('match_details.json')
+        expected_result = { match_id : "Edward Alleyn Club" }
+
+        result = self.gr_instance.get_venue([match_id])
+
+        self.assertEqual(result, expected_result)
+

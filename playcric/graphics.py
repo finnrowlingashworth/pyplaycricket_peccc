@@ -588,3 +588,30 @@ class gr(pc):
         if not team_ids:
             team_ids = self.team_ids
         return self.get_all_players_involved(match_ids=match_ids, team_ids=team_ids)
+
+# ------------------------------------------------------------------
+# Match details
+# ------------------------------------------------------------------   
+    def get_venue(self, match_ids: list):
+        
+        """
+        Retrieve all players involved across matches, defaulting to club teams.
+
+        Args:
+            match_ids (list): Match IDs to query.
+
+        Returns:
+            dict : Name of grounds
+        """
+        
+        result = {}
+
+        for match_id in match_ids:
+            data = self._make_api_request(
+            config.MATCH_DETAIL_URL.format(
+                match_id=match_id, api_key=self.api_key))
+
+            result[match_id] = data['match_details'][0]['ground_name']
+
+        return result
+        
