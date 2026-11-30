@@ -46,13 +46,14 @@ class TestGraphics(unittest.TestCase):
 
     def test_get_innings_scores_dict(self):
         match_ids = [1, 2, 3]
-        expected_team_names = "Team A\nTeam B\nTeam A\nTeam B\nTeam A\nTeam B"
-        expected_innings_scores = "100-2\n150-3\n100-2\n150-3\n100-2\n150-3"
         
         expected_scores = {
-            1 : { "innings_1" : ("Team A", "100-2"), "innings_2" : ("Team B", "150-3") },
-            2 : { "innings_1" : ("Team A", "100-2"), "innings_2" : ("Team B", "150-3") },
-            3 : { "innings_1" : ("Team A", "100-2"), "innings_2" : ("Team B", "150-3") }
+            1 : { "innings_1" : { "name" : "Team A", "team_id" : 1, "score" : "100-2"}, 
+                  "innings_2" : { "name" : "Team B", "team_id" : 2, "score" : "150-3"} },
+            2 : { "innings_1" : { "name" : "Team A", "team_id" : 1, "score" : "100-2"}, 
+                  "innings_2" : { "name" : "Team B", "team_id" : 2, "score" : "150-3"} },
+            3 : { "innings_1" : { "name" : "Team A", "team_id" : 1, "score" : "100-2"}, 
+                  "innings_2" : { "name" : "Team B", "team_id" : 2, "score" : "150-3"} },
         }
         
         with patch.object(self.gr_instance, '_make_api_request') as mock_make_api_request:

@@ -73,8 +73,8 @@ class gr(pc):
 
         for m_innings_scores in innings_scores_dict.values():
             for score in m_innings_scores.values():
-                team_names.append(score[0])
-                innings_scores.append(score[1])
+                team_names.append(score["name"])
+                innings_scores.append(score["score"])
 
         return '\n'.join(team_names), '\n'.join(innings_scores)
 
@@ -92,8 +92,18 @@ class gr(pc):
             {
                 match_id : 
                     {
-                        "innings_1" : ("Alleyn CC", "110-6")
-                        "innings_2" : ("Test CC", "111-4")
+                        "innings_1" : 
+                        {
+                            name: "Alleyn CC",
+                            team_id: "435345",
+                            score: "110-6"
+                        }
+                        "innings_2" 
+                        {
+                            name: "Test CC",
+                            team_id: 54354,
+                            score: "111-4"
+                        }
                     }
             }
         """
@@ -113,7 +123,11 @@ class gr(pc):
                     innings_key = f"innings_{count + 1}"
                     team = self._clean_team_name(innings['team_batting_name']).strip()
                     wickets = '' if innings['wickets'] == '10' else '-' + innings['wickets']
-                    result[match_id][innings_key] = (team, f"{innings['runs']}{wickets}")
+                    result[match_id][innings_key] = {
+                        "name" : team,
+                        "team_id" : innings["team_batting_id"],
+                        "score" : f"{innings['runs']}{wickets}" }
+                    
         
         return result
 
