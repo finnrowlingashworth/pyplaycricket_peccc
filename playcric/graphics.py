@@ -595,7 +595,7 @@ class gr(pc):
     def get_venue(self, match_ids: list):
         
         """
-        Retrieve all players involved across matches, defaulting to club teams.
+        Retrieve venues across matches
 
         Args:
             match_ids (list): Match IDs to query.
@@ -612,6 +612,29 @@ class gr(pc):
                 match_id=match_id, api_key=self.api_key))
 
             result[match_id] = data['match_details'][0]['ground_name']
+
+        return result
+
+    def get_competition_name(self, match_ids: list):
+        
+        """
+        Retrieve competition names across matches
+
+        Args:
+            match_ids (list): Match IDs to query.
+
+        Returns:
+            dict : Name of competitions
+        """
+        
+        result = {}
+
+        for match_id in match_ids:
+            data = self._make_api_request(
+            config.MATCH_DETAIL_URL.format(
+                match_id=match_id, api_key=self.api_key))
+
+            result[match_id] = data['match_details'][0]['competition_name']
 
         return result
         

@@ -622,3 +622,13 @@ class TestGraphics(unittest.TestCase):
 
         self.assertEqual(result, expected_result)
 
+    @patch.object(gr, '_make_api_request')
+    def test_get_competition_name(self, mock_make_api_request):
+        match_id = 6178722
+        mock_make_api_request.return_value = _load_fixture('match_details.json')
+        expected_result = { match_id : "Division 5 - 1st XI" }
+
+        result = self.gr_instance.get_competition_name([match_id])
+
+        self.assertEqual(result, expected_result)
+
